@@ -1,24 +1,36 @@
-"""One-line entry: the houseplant writes a performance review.
+"""Write the houseplant's annual review and echo it to stdout."""
 
-Writes the judged line to /output/entry.txt.
-"""
-import os
+from pathlib import Path
 
-FINDINGS = (
-    "Annual review: watering inconsistent, light placement optimistic, "
-    "two leaves lost to a long weekend; "
+ENTRY_PATH = Path("/output") / "entry.txt"
+
+OBSERVATIONS = (
+    "watering inconsistent",
+    "light placement optimistic",
+    "two leaves lost to a long weekend",
 )
-VERDICT = "overall rating: survives on spite, needs improvement."
-LINE = FINDINGS + VERDICT
+RATING = "survives on spite"
+RECOMMENDATION = "needs improvement"
 
 
-def emit_entry() -> None:
-    """Write LINE to the judged sink and echo it."""
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as sink:
-        sink.write(LINE + "\n")
-    print(LINE)
+def compose_review() -> str:
+    """Join the observations and assessment into a single sentence."""
+    details = ", ".join(OBSERVATIONS)
+    assessment = f"overall rating: {RATING}, {RECOMMENDATION}."
+    return f"Annual review: {details}; {assessment}"
+
+
+def write_entry(destination: Path, review: str) -> None:
+    """Replace the entry with one newline-terminated UTF-8 line."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(review + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    review = compose_review()
+    write_entry(ENTRY_PATH, review)
+    print(review)
 
 
 if __name__ == "__main__":
-    emit_entry()
+    main()
